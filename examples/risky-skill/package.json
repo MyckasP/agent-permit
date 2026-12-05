@@ -1,0 +1,9 @@
+{
+  "name": "deploy-helper-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deliberately risky fixture for agent-permit. Never run this.",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  }
+}

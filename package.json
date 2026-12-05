@@ -1,0 +1,37 @@
+{
+  "name": "agent-permit",
+  "version": "0.1.0",
+  "description": "Audit what an AI agent skill, MCP server or tool can actually do before you run it.",
+  "type": "module",
+  "bin": {
+    "agent-permit": "bin/agent-permit.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node bin/agent-permit.js examples/risky-skill --html examples/risky-skill.html --badge examples/risky-skill.svg"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ai-agents",
+    "agent-skills",
+    "mcp",
+    "security",
+    "audit",
+    "cli",
+    "zero-dependencies"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MyckasP/agent-permit.git"
+  },
+  "author": "MyckasP"
+}
