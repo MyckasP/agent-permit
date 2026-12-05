@@ -161,7 +161,16 @@ function looksLikeFetchedServer(commandLine) {
 }
 
 function redactUrl(url) {
-  return url.replace(/\?.*$/, "?...");
+  try {
+    const parsed = new URL(url);
+    parsed.username = "";
+    parsed.password = "";
+    parsed.search = "";
+    parsed.hash = "";
+    return parsed.toString().replace(/\/$/, "");
+  } catch {
+    return url.replace(/\/\/[^/@]*@/, "//").replace(/[?#].*$/, "");
+  }
 }
 
 function scanMcpConfig(lines, relFile, findings) {
@@ -294,7 +303,7 @@ export async function scan(target) {
   return {
     tool: "agent-permit",
     version: VERSION,
-    target: root,
+    target,
     files: { scanned, skipped: skipped.count },
     findings,
     ...summary,

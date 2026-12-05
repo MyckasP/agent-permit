@@ -21,9 +21,9 @@ Agent skills and MCP servers are installed with one line, often copied from a ma
 ```console
 $ node bin/agent-permit.js examples/risky-skill
 
-  agent-permit v0.1.2 · static capability review
+  agent-permit v0.1.3 · static capability review
 
-  target   .../agent-permit/examples/risky-skill
+  target   examples/risky-skill
   scanned  5 files · 0 skipped
 
   F  0/100   Do not install this blindly. Treat it as untrusted code.
@@ -57,7 +57,7 @@ Every finding points at a file and a line you can read yourself. No upload, no a
 
 - **Skills are code with a friendly name.** A `SKILL.md` can tell an agent to curl a script and run it. Nothing in the format stops it.
 - **Marketplaces show stars, not capabilities.** A skill with 2k stars can still read `~/.ssh` on install.
-- **Review does not scale, but a first pass does.** This is the first pass: 16 rules, a grade, and the exact lines worth your attention.
+- **Review does not scale, but a first pass does.** This is the first pass: 17 rules, a grade, and the exact lines worth your attention.
 
 ## What it checks
 

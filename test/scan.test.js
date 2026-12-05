@@ -113,19 +113,24 @@ test("pinned MCP servers are not high risk but still cap the grade at B", async 
   await fs.rm(dir, { recursive: true, force: true });
 });
 
-test("flags remote MCP servers and redacts their query string", async () => {
+test("flags remote MCP servers and redacts credentials", async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "agent-permit-mcp-remote-"));
   await fs.writeFile(
     path.join(dir, ".mcp.json"),
     JSON.stringify({
-      mcpServers: { remote: { url: "https://mcp.example.com/sse?key=supersecret" } },
+      mcpServers: {
+        remote: { url: "https://user:sekret@mcp.example.com/sse?key=supersecret" },
+      },
     }),
     "utf8",
   );
   const report = await scan(dir);
   const remote = report.findings.find((finding) => finding.ruleId === "mcp-remote-server");
   assert.ok(remote);
-  assert.ok(!JSON.stringify(report).includes("supersecret"));
+  const payload = JSON.stringify(report);
+  assert.ok(!payload.includes("supersecret"));
+  assert.ok(!payload.includes("sekret"));
+  assert.ok(!payload.includes("user:"));
   assert.equal(report.grade, "C");
   await fs.rm(dir, { recursive: true, force: true });
 });
@@ -191,6 +196,17 @@ test("CLI prints JSON and exits 0 by default", () => {
   assert.equal(report.tool, "agent-permit");
   assert.equal(report.grade, "F");
   assert.equal(report.sortedFindings, undefined);
+});
+
+test("CLI prints the path the user typed, not an absolute local path", () => {
+  const result = spawnSync(process.execPath, [bin, "examples/risky-skill", "--json"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 0);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.target, "examples/risky-skill");
+  assert.ok(!result.stdout.includes(root));
 });
 
 test("CLI fails the build when --fail-on matches", () => {
