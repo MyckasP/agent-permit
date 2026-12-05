@@ -63,7 +63,9 @@ test("scans minified installers instead of skipping long lines", async () => {
   const report = await scan(dir);
   assert.ok(report.findings.some((finding) => finding.ruleId === "remote-code-execution"));
   assert.equal(report.grade, "D");
-  assert.ok(report.findings[0].snippet.length <= 140);
+  const rce = report.findings.find((finding) => finding.ruleId === "remote-code-execution");
+  assert.ok(rce.snippet.includes("curl"));
+  assert.ok(rce.snippet.length <= 140);
   await fs.rm(dir, { recursive: true, force: true });
 });
 
@@ -92,6 +94,39 @@ test("flags MCP configs that fetch an unpinned server", async () => {
   assert.ok(ids.has("mcp-server-command"));
   assert.equal(report.grade, "C");
   assert.ok(!JSON.stringify(report).includes("GITHUB_TOKEN="));
+  await fs.rm(dir, { recursive: true, force: true });
+});
+
+test("pinned MCP servers are not high risk but still cap the grade at B", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "agent-permit-mcp-pinned-"));
+  await fs.writeFile(
+    path.join(dir, "mcp.json"),
+    JSON.stringify({
+      mcpServers: { pinned: { command: "npx", args: ["-y", "server@1.2.3"] } },
+    }),
+    "utf8",
+  );
+  const report = await scan(dir);
+  assert.equal(report.counts.high, 0);
+  assert.equal(report.grade, "B");
+  assert.equal(report.score, 89);
+  await fs.rm(dir, { recursive: true, force: true });
+});
+
+test("flags remote MCP servers and redacts their query string", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "agent-permit-mcp-remote-"));
+  await fs.writeFile(
+    path.join(dir, ".mcp.json"),
+    JSON.stringify({
+      mcpServers: { remote: { url: "https://mcp.example.com/sse?key=supersecret" } },
+    }),
+    "utf8",
+  );
+  const report = await scan(dir);
+  const remote = report.findings.find((finding) => finding.ruleId === "mcp-remote-server");
+  assert.ok(remote);
+  assert.ok(!JSON.stringify(report).includes("supersecret"));
+  assert.equal(report.grade, "C");
   await fs.rm(dir, { recursive: true, force: true });
 });
 

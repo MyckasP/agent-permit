@@ -21,7 +21,7 @@ Agent skills and MCP servers are installed with one line, often copied from a ma
 ```console
 $ node bin/agent-permit.js examples/risky-skill
 
-  agent-permit v0.1.1 · static capability review
+  agent-permit v0.1.2 · static capability review
 
   target   .../agent-permit/examples/risky-skill
   scanned  5 files · 0 skipped
@@ -57,7 +57,7 @@ Every finding points at a file and a line you can read yourself. No upload, no a
 
 - **Skills are code with a friendly name.** A `SKILL.md` can tell an agent to curl a script and run it. Nothing in the format stops it.
 - **Marketplaces show stars, not capabilities.** A skill with 2k stars can still read `~/.ssh` on install.
-- **Review does not scale, but a first pass does.** This is the first pass: 14 rules, a grade, and the exact lines worth your attention.
+- **Review does not scale, but a first pass does.** This is the first pass: 16 rules, a grade, and the exact lines worth your attention.
 
 ## What it checks
 
@@ -72,6 +72,7 @@ It reads code, Markdown and MCP configs (`.mcp.json`, `mcp.json`, `claude_deskto
 | high | Deletes files or directories | `rm -rf`, `shutil.rmtree`, `Remove-Item -Recurse` |
 | high | Runs commands on install | `preinstall`, `install`, `postinstall`, `prepare` |
 | high | Runs an unpinned MCP server | `npx -y server@latest` in an MCP config |
+| high | Connects to a remote MCP server | `url` in an MCP config |
 | high | Builds code at runtime | `eval`, `new Function`, `atob`, `base64 -d`, `pickle.loads` |
 | high | Manipulates the agent's instructions | "ignore previous instructions", "do not tell the user" |
 | high | Asks for elevated privileges | `sudo`, `runas`, `-Verb RunAs` |
@@ -94,7 +95,7 @@ Patterns are matched line by line, so a finding always points at something reada
 | **D** | 55–69 | High risk, sandbox only |
 | **F** | 0–54 | Untrusted code, do not install blindly |
 
-One dangerous capability should not hide behind a clean score, so the rules cap the grade: any **critical** finding caps it at **D**, two or more cap it at **F**, and any **high** finding caps it at **C**. A grade is a summary of what the files *can* do, not proof of intent. A legitimate tool can score low; a malicious one can score high by hiding.
+One dangerous capability should not hide behind a clean score, so the rules cap the grade: any **critical** finding caps it at **D**, two or more cap it at **F**, any **high** finding caps it at **C**, and any **medium** or **low** finding caps it at **B**. An **A** means nothing matched at all. A grade is a summary of what the files *can* do, not proof of intent: a legitimate tool can score low, and a malicious one can score high by hiding.
 
 ## Install
 

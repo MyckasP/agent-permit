@@ -28,6 +28,8 @@ const MAX_FILES = 5000;
 const MAX_HITS_PER_RULE_PER_FILE = 3;
 const MAX_LINE_CHARS = 200_000;
 
+const LAUNCHER_SUBCOMMANDS = new Set(["run", "exec", "dlx", "x"]);
+
 async function walk(dir, files, skipped) {
   let entries;
   try {
@@ -75,6 +77,13 @@ function snippetOf(line) {
   return clean.length > 140 ? `${clean.slice(0, 137)}...` : clean;
 }
 
+function matchSnippet(subject, match) {
+  if (subject.length <= 200) return subject;
+  const start = Math.max(0, match.index - 60);
+  const end = Math.min(subject.length, match.index + match[0].length + 60);
+  return `${start > 0 ? "..." : ""}${subject.slice(start, end)}${end < subject.length ? "..." : ""}`;
+}
+
 function addFinding(findings, rule, file, line, text) {
   findings.push({
     ruleId: rule.id,
@@ -89,8 +98,7 @@ function addFinding(findings, rule, file, line, text) {
   });
 }
 
-function scanLines(content, relFile, findings) {
-  const lines = content.split(/\r?\n/);
+function scanLines(lines, relFile, findings) {
   for (const rule of RULES) {
     if (rule.special) continue;
     if (rule.only && !rule.only(relFile)) continue;
@@ -101,15 +109,16 @@ function scanLines(content, relFile, findings) {
       // Minified installers live on one very long line. Scan them too, with a
       // hard ceiling so a pathological file cannot stall the reviewer.
       const subject = line.length > MAX_LINE_CHARS ? line.slice(0, MAX_LINE_CHARS) : line;
-      if (rule.re.test(subject)) {
-        addFinding(findings, rule, relFile, index + 1, subject);
+      const match = rule.re.exec(subject);
+      if (match) {
+        addFinding(findings, rule, relFile, index + 1, matchSnippet(subject, match));
         hits += 1;
       }
     }
   }
 }
 
-function scanInstallHooks(content, relFile, findings, rule) {
+function scanInstallHooks(lines, content, relFile, findings, rule) {
   if (path.basename(relFile) !== "package.json") return;
   let pkg;
   try {
@@ -119,7 +128,6 @@ function scanInstallHooks(content, relFile, findings, rule) {
   }
   const scripts = pkg && typeof pkg.scripts === "object" ? pkg.scripts : null;
   if (!scripts) return;
-  const lines = content.split(/\r?\n/);
   for (const hook of ["preinstall", "install", "postinstall", "prepare"]) {
     if (typeof scripts[hook] !== "string") continue;
     const index = lines.findIndex((line) => line.includes(`"${hook}"`));
@@ -127,13 +135,12 @@ function scanInstallHooks(content, relFile, findings, rule) {
   }
 }
 
-function scanEncodedBlobs(content, relFile, findings, rule) {
-  const lines = content.split(/\r?\n/);
+function scanEncodedBlobs(lines, relFile, findings, rule) {
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
     if (line.length < 180) continue;
     if (/data:image\//i.test(line)) continue;
-    if (/[A-Za-z0-9+/]{180,}={0,2}/.test(line)) {
+    if (/(["'`])[A-Za-z0-9+/]{180,}={0,2}\1/.test(line)) {
       addFinding(findings, rule, relFile, index + 1, line);
       return;
     }
@@ -141,7 +148,9 @@ function scanEncodedBlobs(content, relFile, findings, rule) {
 }
 
 function isPinned(args) {
-  const specifier = args.find((arg) => !arg.startsWith("-"));
+  const specifier = args.find(
+    (arg) => !arg.startsWith("-") && !LAUNCHER_SUBCOMMANDS.has(arg),
+  );
   if (!specifier) return false;
   if (/@\d/.test(specifier)) return true;
   return /:v?\d/.test(specifier) && !/:latest$/i.test(specifier);
@@ -151,35 +160,55 @@ function looksLikeFetchedServer(commandLine) {
   return /(?:^|\s)(?:npx|bunx|uvx)(?:\s|$)|(?:pnpm|yarn)\s+dlx|npm\s+exec|docker\s+run/i.test(commandLine);
 }
 
-function scanMcpConfig(content, relFile, findings) {
+function redactUrl(url) {
+  return url.replace(/\?.*$/, "?...");
+}
+
+function scanMcpConfig(lines, relFile, findings) {
   if (!MCP_CONFIG.test(path.basename(relFile))) return;
   let parsed;
   try {
-    parsed = JSON.parse(content);
+    parsed = JSON.parse(lines.join("\n"));
   } catch {
     return;
   }
   const servers = parsed && (parsed.mcpServers ?? parsed.servers);
   if (!servers || typeof servers !== "object") return;
 
-  const lines = content.split(/\r?\n/);
   const commandRule = RULE_BY_ID.get("mcp-server-command");
   const unpinnedRule = RULE_BY_ID.get("mcp-unpinned-server");
+  const remoteRule = RULE_BY_ID.get("mcp-remote-server");
   let reported = 0;
 
   for (const [name, server] of Object.entries(servers)) {
     if (reported >= 5) return;
-    if (!server || typeof server !== "object" || typeof server.command !== "string") continue;
-    const args = Array.isArray(server.args) ? server.args.map(String) : [];
-    const commandLine = [server.command, ...args].join(" ");
-    const index = lines.findIndex((line) => line.includes(server.command));
-    const line = index === -1 ? 1 : index + 1;
+    if (!server || typeof server !== "object") continue;
 
-    addFinding(findings, commandRule, relFile, line, `${name}: ${commandLine}`);
-    if (looksLikeFetchedServer(commandLine) && !isPinned(args)) {
-      addFinding(findings, unpinnedRule, relFile, line, `${name}: ${commandLine}`);
+    if (typeof server.command === "string") {
+      const args = Array.isArray(server.args) ? server.args.map(String) : [];
+      const commandLine = [server.command, ...args].join(" ");
+      const index = lines.findIndex((line) => line.includes(server.command));
+      const line = index === -1 ? 1 : index + 1;
+
+      addFinding(findings, commandRule, relFile, line, `${name}: ${commandLine}`);
+      if (looksLikeFetchedServer(commandLine) && !isPinned(args)) {
+        addFinding(findings, unpinnedRule, relFile, line, `${name}: ${commandLine}`);
+      }
+      reported += 1;
+      continue;
     }
-    reported += 1;
+
+    if (typeof server.url === "string") {
+      const index = lines.findIndex((line) => line.includes(server.url));
+      addFinding(
+        findings,
+        remoteRule,
+        relFile,
+        index === -1 ? 1 : index + 1,
+        `${name}: ${redactUrl(server.url)}`,
+      );
+      reported += 1;
+    }
   }
 }
 
@@ -245,11 +274,12 @@ export async function scan(target) {
       continue;
     }
     scanned += 1;
-    scanLines(content, relFile, findings);
-    scanMcpConfig(content, relFile, findings);
+    const lines = content.split(/\r?\n/);
+    scanLines(lines, relFile, findings);
+    scanMcpConfig(lines, relFile, findings);
     for (const rule of RULES) {
-      if (rule.special === "install-hook") scanInstallHooks(content, relFile, findings, rule);
-      if (rule.special === "encoded-blob") scanEncodedBlobs(content, relFile, findings, rule);
+      if (rule.special === "install-hook") scanInstallHooks(lines, content, relFile, findings, rule);
+      if (rule.special === "encoded-blob") scanEncodedBlobs(lines, relFile, findings, rule);
     }
   }
 

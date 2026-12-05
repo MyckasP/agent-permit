@@ -13,13 +13,6 @@ function esc(value) {
   return String(value).replace(/[&<>"']/g, (char) => ESCAPES[char]);
 }
 
-const SEVERITY_LABEL = {
-  critical: "critical",
-  high: "high",
-  medium: "medium",
-  low: "low",
-};
-
 export function renderHtml(report) {
   const accent = GRADE_COLORS[report.grade] ?? "#ff5f6d";
   const findings = [...report.findings].sort(
@@ -45,7 +38,7 @@ export function renderHtml(report) {
       (finding) => `
       <li class="finding">
         <div class="finding-head">
-          <span class="sev sev-${esc(finding.severity)}">${esc(SEVERITY_LABEL[finding.severity])}</span>
+          <span class="sev sev-${esc(finding.severity)}">${esc(finding.severity)}</span>
           <span class="finding-title">${esc(finding.title)}</span>
           <code class="loc">${esc(finding.file)}:${finding.line}</code>
         </div>

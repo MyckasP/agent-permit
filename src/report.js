@@ -52,9 +52,18 @@ export function summarize(findings) {
   let score = Math.max(0, Math.min(100, Math.round(100 - penalty)));
   let grade = gradeFor(score);
 
-  // A single critical capability is never a B. Two are never survivable.
+  // A grade never claims "nothing risky" while something matched. A single
+  // critical capability is never a B; two are never survivable.
   const cap =
-    counts.critical >= 2 ? "F" : counts.critical === 1 ? "D" : counts.high > 0 ? "C" : "A";
+    counts.critical >= 2
+      ? "F"
+      : counts.critical === 1
+        ? "D"
+        : counts.high > 0
+          ? "C"
+          : counts.medium > 0 || counts.low > 0
+            ? "B"
+            : "A";
   if (GRADE_RANK[cap] > GRADE_RANK[grade]) {
     grade = cap;
     score = Math.min(score, GRADE_CEILING[grade]);

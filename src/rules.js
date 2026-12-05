@@ -141,6 +141,15 @@ export const RULES = [
     fix: "Check the command and args, and keep the server on a pinned version.",
   },
   {
+    id: "mcp-remote-server",
+    title: "Connects to a remote MCP server",
+    severity: "high",
+    capability: "network",
+    special: "mcp",
+    why: "The server is hosted elsewhere, so its behaviour can change without any local file changing. It also receives every tool call you send it.",
+    fix: "Only connect to servers you trust. Prefer a local, pinned server for sensitive work.",
+  },
+  {
     id: "dynamic-eval",
     title: "Builds code at runtime",
     severity: "high",
