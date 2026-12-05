@@ -1,6 +1,4 @@
-import { RULES, SEVERITY_WEIGHT, SEVERITY_RANK, CAPABILITY_LABELS } from "./rules.js";
-
-export { RULES };
+import { SEVERITY_WEIGHT, SEVERITY_RANK, CAPABILITY_LABELS } from "./rules.js";
 
 export const GRADE_COLORS = {
   A: "#3ddc97",
@@ -18,12 +16,17 @@ export const VERDICTS = {
   F: "Do not install this blindly. Treat it as untrusted code.",
 };
 
-const SEVERITY_LABEL = {
-  critical: "CRIT",
-  high: "HIGH",
-  medium: "MED",
-  low: "LOW",
-};
+const GRADE_ORDER = ["A", "B", "C", "D", "F"];
+const GRADE_RANK = Object.fromEntries(GRADE_ORDER.map((grade, index) => [grade, index]));
+const GRADE_CEILING = { A: 100, B: 89, C: 79, D: 69, F: 39 };
+
+function gradeFor(score) {
+  if (score >= 90) return "A";
+  if (score >= 80) return "B";
+  if (score >= 70) return "C";
+  if (score >= 55) return "D";
+  return "F";
+}
 
 export function summarize(findings) {
   const counts = { critical: 0, high: 0, medium: 0, low: 0 };
@@ -46,20 +49,22 @@ export function summarize(findings) {
     penalty += weight * (1 + spread);
   }
 
-  const score = Math.max(0, Math.min(100, Math.round(100 - penalty)));
-  const grade = score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 55 ? "D" : "F";
+  let score = Math.max(0, Math.min(100, Math.round(100 - penalty)));
+  let grade = gradeFor(score);
+
+  // A single critical capability is never a B. Two are never survivable.
+  const cap =
+    counts.critical >= 2 ? "F" : counts.critical === 1 ? "D" : counts.high > 0 ? "C" : "A";
+  if (GRADE_RANK[cap] > GRADE_RANK[grade]) {
+    grade = cap;
+    score = Math.min(score, GRADE_CEILING[grade]);
+  }
 
   return {
     score,
     grade,
     counts,
     verdict: VERDICTS[grade],
-    sortedFindings: [...findings].sort(
-      (a, b) =>
-        SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] ||
-        a.file.localeCompare(b.file) ||
-        a.line - b.line,
-    ),
   };
 }
 
@@ -74,6 +79,13 @@ const SEVERITY_COLOR = {
   low: "90",
 };
 
+const SEVERITY_LABEL = {
+  critical: "CRIT",
+  high: "HIGH",
+  medium: "MED",
+  low: "LOW",
+};
+
 const GRADE_COLOR_ANSI = {
   A: "32",
   B: "32",
@@ -81,6 +93,22 @@ const GRADE_COLOR_ANSI = {
   D: "33",
   F: "31",
 };
+
+function wrapWords(words, width) {
+  const lines = [];
+  let current = "";
+  for (const word of words) {
+    const candidate = current ? `${current} · ${word}` : word;
+    if (candidate.length > width && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = candidate;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
 
 export function renderTerminal(report, options = {}) {
   const color = options.color === true;
@@ -101,17 +129,16 @@ export function renderTerminal(report, options = {}) {
   out.push("");
 
   if (report.capabilities.length > 0) {
-    const labels = report.capabilities
-      .map((capability) => {
-        const label = CAPABILITY_LABELS[capability.name] ?? capability.name;
-        return paint(label, SEVERITY_COLOR[capability.severity], color);
-      })
-      .join(dim(" · "));
-    out.push(`  ${dim("capabilities")}  ${labels}`);
+    const labels = report.capabilities.map(
+      (capability) => CAPABILITY_LABELS[capability.name] ?? capability.name,
+    );
+    const lines = wrapWords(labels, 64);
+    out.push(`  ${dim("capabilities")}  ${lines[0]}`);
+    for (const line of lines.slice(1)) out.push(`                ${line}`);
     out.push("");
   }
 
-  const findings = report.sortedFindings ?? report.findings;
+  const findings = report.findings;
   const shown = findings.slice(0, max);
   out.push(`  ${bold("findings")} ${dim(`(${findings.length})`)}`);
   if (shown.length === 0) {

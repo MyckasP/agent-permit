@@ -32,6 +32,14 @@ Examples
 Every file is read, never executed. Use this as a first pass, not as a sandbox.
 `;
 
+function takeValue(argv, index, flag) {
+  const value = argv[index + 1];
+  if (value === undefined || value.startsWith("-")) {
+    throw new Error(`${flag} expects a value`);
+  }
+  return value;
+}
+
 function parseArgs(argv) {
   const options = {
     target: ".",
@@ -51,16 +59,20 @@ function parseArgs(argv) {
         options.json = true;
         break;
       case "--html":
-        options.html = argv[(index += 1)];
+        options.html = takeValue(argv, index, arg);
+        index += 1;
         break;
       case "--badge":
-        options.badge = argv[(index += 1)];
+        options.badge = takeValue(argv, index, arg);
+        index += 1;
         break;
       case "--max":
-        options.max = Number(argv[(index += 1)]);
+        options.max = Number(takeValue(argv, index, arg));
+        index += 1;
         break;
       case "--fail-on":
-        options.failOn = argv[(index += 1)];
+        options.failOn = takeValue(argv, index, arg);
+        index += 1;
         break;
       case "--no-color":
         options.color = false;
@@ -101,9 +113,7 @@ export async function main(argv) {
   } else if (options.quiet) {
     process.stdout.write(`${report.grade} ${report.score}/100 ${report.target}\n`);
   } else {
-    process.stdout.write(
-      renderTerminal(report, { color: options.color, max: options.max }),
-    );
+    process.stdout.write(renderTerminal(report, { color: options.color, max: options.max }));
   }
 
   if (options.html) {
