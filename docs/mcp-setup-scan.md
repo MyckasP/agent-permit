@@ -6,8 +6,8 @@ Before an MCP server touches your machine, its README asks you to type something
 
 ## What we found
 
-- **8 of 40** include a `curl … | sh` step in their setup instructions — a remote script, fetched at install time, executed with your permissions.
-- **4 of 40** mention a token or secret in their setup. One of those (GitHub's own server) needs a personal access token; the others are optional or app-level secrets.
+- **8 of 40** include a `curl … | sh` step in their setup instructions — a remote script, fetched at install time, executed with your permissions. One of the eight installs a toolchain (uv), not the project itself.
+- **4 of 40** mention a token or secret in their setup; in most cases it is optional or an app-level secret, not a personal token.
 - **14 of 40** show a one-line `npx`/`uvx` command, and **not one of them pins a version**. Every one floats to whatever is current (`@latest` appears in 4). The matches include the MCP inspector, scaffolding CLIs and helper tools, not only servers — the table shows which package matched.
 
 None of this is proof of bad intent. Fast-moving projects ship install scripts and floating versions because it is convenient, and these are popular repositories for a reason. The point is smaller and more practical: **this is the layer almost nobody reviews.** You would not add an npm dependency without glancing at it, but a server you start with `npx -y something` gets no decision at all — the version resolves at launch, and the code can change after you read about it.
@@ -71,4 +71,4 @@ Every repo in the scan, in star order. `—` means the README does not contain t
 - Token / key: an environment-variable name matching `*_TOKEN`, `*_KEY`, `*_PAT` or `*_SECRET`.
 - Limits: this is a line-based regex pass over prose, not a human review. An install written across several lines (common in JSON config examples) is not counted, so the real numbers are at least these. Scaffolding CLIs and generic helper packages are counted the same as servers — the table shows which package matched so you can judge it yourself.
 
-The table above is the complete result: every repo, every flag, in star order. No code was cloned and no server was started, so this is a measurement of documentation, not of behaviour.
+The table above is the complete result: every repo, every flag, in star order. No code was cloned and no server was started, so this is a measurement of documentation, not of behaviour. The scripts that produced it live in [scripts/scan](https://github.com/MyckasP/agent-permit/tree/main/scripts/scan): fetch.mjs pulls the READMEs, render.mjs rebuilds this page from scan-result.json.

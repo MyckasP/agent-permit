@@ -6,8 +6,9 @@ The README keeps `npx github:MyckasP/agent-permit` because that command works be
 2. `README.md` — `npm install -g github:MyckasP/agent-permit` → `npm install -g agent-permit`.
 3. The GitHub release body for `v0.1.3` — the `npx github:` line.
 4. `docs/index.html` — the `.cmd` code block.
-5. `CascadeProjects/agent-permit-launch/social-card.html` — the `.cmd` line, then re-render `social-preview.png` at 1280×640.
-6. The launch pack artifact — every `npx github:` in the posts.
+5. The generated receipt footer — `src/html.js`, then run `npm run demo` to rewrite both `examples/risky-skill.html` and `docs/receipt.html`.
+
+The social card and the post copy live in the launch kit, outside this repo; update them there.
 
 Verify the published package before announcing it:
 
