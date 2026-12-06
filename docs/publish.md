@@ -8,7 +8,7 @@ The README keeps `npx github:MyckasP/agent-permit` because that command works be
 4. `docs/index.html` — the `.cmd` code block.
 5. The generated receipt footer — `src/html.js`, then run `npm run demo` to rewrite both `examples/risky-skill.html` and `docs/receipt.html`.
 
-The social card and the post copy live in the launch kit, outside this repo; update them there.
+Outside this repo, swap the same command in the profile README (`MyckasP/MyckasP`) and in the launch pack copy. The social card and post copy live in the launch kit; update them there.
 
 Verify the published package before announcing it:
 
