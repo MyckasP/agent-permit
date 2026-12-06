@@ -148,4 +148,4 @@ console.log(`of those, only unpinned packages: ${onlyUnpinned.length}`);
 console.log(`any unpinned package: ${anyUnpinned.length}`);
 console.log(`use @latest: ${latest.length}`);
 console.log(`curl | shell: ${curl.length}`);
-console.log(`asks for a token/key: ${creds.length}`);
+console.log(`mentions a token/secret: ${creds.length}`);
