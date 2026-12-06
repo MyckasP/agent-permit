@@ -24,4 +24,4 @@ The `npx` line should print `F 0/100`. The registry can answer 404 for a few min
 
 ## Social preview
 
-Upload the rebuilt 1280×640 card from the launch kit in the repository's Settings → Social preview. The image currently set is the earlier card, which still shows `npx github:MyckasP/agent-permit`. GitHub exposes no API for this slot, so it is a manual upload.
+Upload the rebuilt 1280×640 card from the launch kit in the repository's Settings → Social preview. If the image there still shows `npx github:MyckasP/agent-permit`, it is the earlier card. GitHub exposes no API for this slot, so it is a manual upload.
