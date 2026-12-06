@@ -5,22 +5,22 @@
 The unscoped name `agent-permit` is rejected by the registry: it is too similar to the existing `agentpermit` package. The package publishes under the `@myckasp` scope instead, with public access preset:
 
 ```bash
-cd C:\Users\Micka\CascadeProjects\agent-permit
+cd path/to/agent-permit
 npm login
 npm publish
 ```
 
 `package.json` sets `publishConfig.access` to `public`, so no `--access` flag is needed.
 
-Verify a release from a folder that is **not** the package source. Inside the repo, `npx` resolves the local package name and fails with "'agent-permit' is not recognized" because no bin is linked there:
+Verify a release from a folder that is **not** the package source. Inside the clone, `npx` resolves the local package name and fails with "'agent-permit' is not recognized" because no bin is linked there:
 
 ```bash
-cd C:\Users\Micka\CascadeProjects
+cd ..
 npm view @myckasp/agent-permit version
 npx --yes @myckasp/agent-permit@0.1.3 ./agent-permit/examples/risky-skill --quiet
 ```
 
-The second command should print `F 0/100`. The registry can answer 404 for a few minutes after the first publish while its cache catches up.
+The third command should print `F 0/100`. The registry can answer 404 for a few minutes after a first publish while it propagates.
 
 ## Releasing the next version
 
@@ -32,4 +32,4 @@ The second command should print `F 0/100`. The registry can answer 404 for a few
 
 ## Social preview
 
-Upload `CascadeProjects/agent-permit-launch/social-preview.png` (1280×640, already rebuilt for the scoped command) in the repository's Settings → Social preview. The image set today is the earlier card, which still shows `npx github:MyckasP/agent-permit`. GitHub exposes no API for this slot, so it is a manual upload.
+Upload `CascadeProjects/agent-permit-launch/social-preview.png` (1280×640, already rebuilt for the scoped command) in the repository's Settings → Social preview. The image currently set is the earlier card, which still shows `npx github:MyckasP/agent-permit`. GitHub exposes no API for this slot, so it is a manual upload.
