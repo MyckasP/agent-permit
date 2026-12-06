@@ -24,4 +24,10 @@ The `npx` line should print `F 0/100`. The registry can answer 404 for a few min
 
 ## Social preview
 
-The 1280×640 card built for `npx @myckasp/agent-permit` is live in the repository's social preview: the `og:image` URL serves that exact file. GitHub exposes no API for this slot, so replacing it again is a manual upload in Settings → Social preview.
+The 1280×640 card built for `npx @myckasp/agent-permit` is live in the repository's social preview. GitHub exposes no API for this slot, so replacing it again is a manual upload in Settings → Social preview. Check what GitHub actually serves:
+
+```bash
+curl -sL https://github.com/MyckasP/agent-permit | grep -o 'og:image" content="[^"]*'
+```
+
+It prints a `repository-images.githubusercontent.com/…` URL. Downloading that URL and comparing it with the uploaded PNG should give the same bytes. Slack, X and Discord keep their own cache of a pasted link, so a re-share can still show an older card even when the repository serves the new one.
