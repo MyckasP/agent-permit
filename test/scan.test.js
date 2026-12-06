@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { scan } from "../src/scan.js";
 import { summarize } from "../src/report.js";
 import { renderHtml, renderBadge } from "../src/html.js";
+import { VERSION } from "../src/version.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
@@ -244,4 +245,9 @@ test("refuses to read secret files directly", async () => {
 
 test("missing target reports a clear error", async () => {
   await assert.rejects(() => scan(path.join(root, "does-not-exist")), /ENOENT/);
+});
+
+test("CLI version matches package.json", async () => {
+  const pkg = JSON.parse(await fs.readFile(path.join(root, "package.json"), "utf8"));
+  assert.equal(VERSION, pkg.version);
 });
