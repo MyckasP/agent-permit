@@ -1,4 +1,4 @@
-# What the 40 most-starred MCP servers tell you to run
+# What the 40 most-starred repos tagged `mcp-server` tell you to run
 
 *Published 2026-12-06. Method and raw counts are at the bottom — nothing here is estimated.*
 
@@ -7,8 +7,8 @@ Before an MCP server touches your machine, its README asks you to type something
 ## What we found
 
 - **8 of 40** include a `curl … | sh` step in their setup instructions — a remote script, fetched at install time, executed with your permissions.
-- **4 of 40** ask you to supply a personal token or API key.
-- **14 of 40** show a one-line `npx`/`uvx` install, and **not one of them pins a version**. Every one floats to whatever is current (`@latest` appears in 4).
+- **4 of 40** mention a token or secret in their setup. One of those (GitHub's own server) needs a personal access token; the others are optional or app-level secrets.
+- **14 of 40** show a one-line `npx`/`uvx` command, and **not one of them pins a version**. Every one floats to whatever is current (`@latest` appears in 4). The matches include the MCP inspector, scaffolding CLIs and helper tools, not only servers — the table shows which package matched.
 
 None of this is proof of bad intent. Fast-moving projects ship install scripts and floating versions because it is convenient, and these are popular repositories for a reason. The point is smaller and more practical: **this is the layer almost nobody reviews.** You would not add an npm dependency without glancing at it, but a server you start with `npx -y something` gets no decision at all — the version resolves at launch, and the code can change after you read about it.
 
@@ -16,7 +16,7 @@ The same shape shows up in agent skills. A `SKILL.md` you copied from a marketpl
 
 ## The table
 
-Every repo in the scan, in star order. `—` means the README does not contain that pattern. The install column shows the first one-line package found, not the only one.
+Every repo in the scan, in star order. `—` means the README does not contain that pattern. The install column shows the first one-line package found, not the only one, and it can be an inspector or a scaffolding CLI rather than a server.
 
 | # | Repository | Stars | One-line install | Other flags |
 | ---: | --- | ---: | --- | --- |
@@ -71,4 +71,4 @@ Every repo in the scan, in star order. `—` means the README does not contain t
 - Token / key: an environment-variable name matching `*_TOKEN`, `*_KEY`, `*_PAT` or `*_SECRET`.
 - Limits: this is a line-based regex pass over prose, not a human review. An install written across several lines (common in JSON config examples) is not counted, so the real numbers are at least these. Scaffolding CLIs and generic helper packages are counted the same as servers — the table shows which package matched so you can judge it yourself.
 
-The table above is the complete result: every repo, every flag, in star order. Open an issue if you want the raw JSON.
+The table above is the complete result: every repo, every flag, in star order. No code was cloned and no server was started, so this is a measurement of documentation, not of behaviour.

@@ -100,6 +100,8 @@ export function renderHtml(report) {
     color: var(--muted);
   }
   header b { color: var(--accent); letter-spacing: .12em; }
+  header a { color: inherit; text-decoration: none; }
+  header a:hover { color: var(--text); }
   .hero { display: grid; grid-template-columns: 172px 1fr; gap: 24px; padding: 30px 24px 24px; }
   .grade {
     display: flex;
@@ -234,7 +236,7 @@ export function renderHtml(report) {
 <body>
   <main class="card">
     <header>
-      <span>agent-permit <b>receipt</b></span>
+      <a href="https://github.com/MyckasP/agent-permit">agent-permit <b>receipt</b></a>
       <span>${esc(generated)}</span>
     </header>
     <section class="hero">
