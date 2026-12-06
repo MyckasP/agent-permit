@@ -179,6 +179,8 @@ Rules are one object each. To add one: add it to `src/rules.js`, drop a fixture 
 npm test
 ```
 
+Publishing and release verification, including the social preview: [docs/publish.md](docs/publish.md).
+
 ## License
 
 MIT

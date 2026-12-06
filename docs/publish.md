@@ -24,7 +24,7 @@ The `npx` line should print `F 0/100`. The registry can answer 404 for a few min
 
 ## Social preview
 
-The 1280×640 card built for `npx @myckasp/agent-permit` is live in the repository's social preview. GitHub exposes no API for this slot, so replacing it again is a manual upload in Settings → Social preview. Check what GitHub actually serves:
+The 1280×640 card built for `npx @myckasp/agent-permit` is live in the repository's social preview; the file is committed at [`docs/social-preview.png`](social-preview.png). GitHub exposes no API for this slot, so replacing it again is a manual upload in Settings → Social preview. Check what GitHub actually serves:
 
 ```bash
 url=$(curl -sL https://github.com/MyckasP/agent-permit \
@@ -33,4 +33,4 @@ echo "$url"
 curl -sL "$url" | file -
 ```
 
-The first line prints a `repository-images.githubusercontent.com/…` URL and the last reports `PNG image data, 1280 x 640`. If either differs, or the picture is not the scoped `npx @myckasp/agent-permit` card, upload the card again. Slack, X and Discord keep their own cache of a pasted link, so a re-share can still show an older card even when the repository serves the new one.
+The `echo` prints a `repository-images.githubusercontent.com/…` URL and `file` reports `PNG image data, 1280 x 640`. If either differs, or the picture is not the scoped `npx @myckasp/agent-permit` card, upload [`docs/social-preview.png`](social-preview.png) again. Slack, X and Discord keep their own cache of a pasted link, so a re-share can still show an older card even when the repository serves the new one.
