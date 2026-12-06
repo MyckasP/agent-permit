@@ -24,4 +24,4 @@ The `npx` line should print `F 0/100`. The registry can answer 404 for a few min
 
 ## Social preview
 
-The scoped card from the launch kit (`CascadeProjects/agent-permit-launch/social-preview.png`, 1280×640) is live: the repository's `og:image` serves that exact file. GitHub exposes no API for this slot, so a future replacement is again a manual upload in Settings → Social preview.
+The 1280×640 card built for `npx @myckasp/agent-permit` is live in the repository's social preview: the `og:image` URL serves that exact file. GitHub exposes no API for this slot, so replacing it again is a manual upload in Settings → Social preview.
