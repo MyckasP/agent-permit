@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-permit — install a skill, get the receipt first</title>
+<meta name="description" content="Zero-dependency CLI that grades what an AI agent skill or MCP server can actually do — before any of it runs.">
+<meta property="og:title" content="agent-permit — install a skill, get the receipt first">
+<meta property="og:description" content="Grades what an AI agent skill or MCP server can do. Files are read, never executed.">
+<style>
+  :root {
+    --bg: #080a10;
+    --card: #10141d;
+    --line: #232a38;
+    --text: #e8ecf4;
+    --muted: #8b94a7;
+    --accent: #ff5f6d;
+    --high: #ff9f45;
+    --ok: #57d9a3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 520px at 6% -12%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+      radial-gradient(760px 420px at 100% -6%, rgba(87, 217, 163, .07), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font: 16px/1.6 ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 26px 22px 64px; }
+  a { color: inherit; }
+
+  .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    font: 12px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+    letter-spacing: .13em; text-transform: uppercase; color: var(--muted);
+  }
+  .brand { color: var(--text); letter-spacing: .18em; font-weight: 600; }
+  .brand i { font-style: normal; color: var(--accent); }
+  .top .right { display: flex; gap: 8px; align-items: center; }
+  .pill { border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; }
+
+  .hero { padding: 72px 0 0; max-width: 840px; }
+  .eyebrow {
+    margin: 0 0 18px;
+    font: 12px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--accent);
+  }
+  h1 { margin: 0; font-size: clamp(40px, 7vw, 68px); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { margin: 22px 0 0; max-width: 660px; color: #c6cede; font-size: 18px; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 0; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    border-radius: 10px; padding: 13px 18px; font-weight: 650; font-size: 15px;
+    text-decoration: none; border: 1px solid var(--line); transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #170a0c; box-shadow: 0 16px 44px rgba(255, 95, 109, .26); }
+  .btn.ghost { background: #0c1018; color: var(--text); }
+  .btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  .cmd {
+    display: flex; align-items: center; gap: 12px;
+    margin: 26px 0 0; max-width: 660px;
+    background: #070a10; border: 1px solid var(--line); border-radius: 12px;
+    padding: 13px 13px 13px 16px;
+    font: 13.5px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .cmd code { flex: 1; overflow: auto; white-space: nowrap; color: #d7dfef; }
+  .cmd code b { color: var(--accent); font-weight: 600; }
+  .copy {
+    flex: none; border: 1px solid var(--line); background: #111725; color: var(--muted);
+    border-radius: 7px; padding: 7px 10px; cursor: pointer;
+    font: 11px/1 ui-monospace, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase;
+  }
+  .copy:hover { color: var(--text); border-color: #3a4459; }
+  .fine { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 56px 0 0; }
+  .fact { background: linear-gradient(180deg, #111621, #0d111a); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .fact b { display: block; font: 700 27px/1.1 ui-sans-serif, sans-serif; letter-spacing: -.02em; }
+  .fact b.g { color: var(--ok); }
+  .fact span { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; }
+
+  .split { display: grid; grid-template-columns: 1.05fr .95fr; gap: 30px; align-items: center; margin: 64px 0 0; }
+  .split h2 { margin: 0 0 12px; font-size: 27px; letter-spacing: -.02em; line-height: 1.15; }
+  .split p { margin: 0 0 14px; color: #c6cede; }
+  .split p:last-child { margin-bottom: 0; }
+  .more { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .more:hover { text-decoration: underline; }
+
+  .mini { border: 1px solid var(--line); border-radius: 16px; background: #0b0f17; padding: 20px; box-shadow: 0 26px 70px rgba(0, 0, 0, .45); }
+  .mini-top { display: flex; justify-content: space-between; gap: 12px; font: 10.5px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .mini-top b { color: var(--accent); }
+  .mini-hero { display: flex; align-items: center; gap: 18px; margin: 16px 0 14px; }
+  .mini-grade { width: 96px; height: 108px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 9%, transparent); border-radius: 12px; }
+  .mini-grade strong { font: 800 58px/.9 ui-sans-serif, sans-serif; color: var(--accent); letter-spacing: -.04em; }
+  .mini-grade span { margin-top: 5px; font: 600 11px ui-monospace, Consolas, monospace; color: var(--muted); }
+  .mini-grade span b { color: var(--text); font-size: 15px; }
+  .mini-hero h3 { margin: 0 0 6px; font-size: 17px; letter-spacing: -.01em; }
+  .mini-hero p { margin: 0; color: var(--muted); font-size: 12.5px; }
+  .mini-find { border-top: 1px solid var(--line); padding: 12px 0; }
+  .mini-find:last-child { border-bottom: 1px solid var(--line); }
+  .mini-find span { font: 700 9.5px ui-monospace, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--high); }
+  .mini-find span.c { color: var(--accent); }
+  .mini-find b { display: block; margin: 4px 0 5px; font-size: 13px; font-weight: 650; }
+  .mini-find code { display: block; padding: 7px 9px; border-radius: 6px; background: #070a10; border: 1px solid var(--line); color: #c9d3e6; font: 11px/1.45 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+  .mini-foot { margin-top: 14px; color: var(--muted); font-size: 11px; }
+
+  .quote-note { margin: 58px 0 0; padding: 18px 20px; border-left: 2px solid var(--accent); background: #0b0f17; color: #c6cede; font-size: 15px; }
+  .quote-note b { color: var(--text); }
+
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin: 64px 0 0; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--text); }
+
+  @media (max-width: 760px) {
+    .split { grid-template-columns: 1fr; }
+    .hero { padding-top: 52px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="brand">agent<i>·</i>permit</span>
+    <span class="right"><span class="pill">v0.1.3</span><span class="pill">0 deps</span></span>
+  </div>
+
+  <section class="hero">
+    <p class="eyebrow">static capability review · skills &amp; MCP servers</p>
+    <h1>Install a skill.<br>Get the <em>receipt</em> first.</h1>
+    <p class="lede">One command reads an AI agent skill, MCP config or tool and grades what it can actually do — run shell commands, reach the network, read credentials, delete files — before any of it runs.</p>
+
+    <div class="actions">
+      <a class="btn primary" href="receipt.html">Open an example risk card →</a>
+      <a class="btn ghost" href="https://github.com/MyckasP/agent-permit">Source on GitHub</a>
+    </div>
+
+    <div class="cmd">
+      <code id="cmd">npx github:MyckasP/agent-permit ./my-skill</code>
+      <button class="copy" id="copy" type="button">copy</button>
+    </div>
+    <p class="fine">No install, no account, no telemetry. Files are read, never executed.</p>
+  </section>
+
+  <section class="facts">
+    <div class="fact"><b>17</b><span>rules across shell, network, credentials, deletes and prompt injection</span></div>
+    <div class="fact"><b class="g">0</b><span>dependencies, and not one byte uploaded</span></div>
+    <div class="fact"><b>A–F</b><span>one grade, every finding pinned to a file and line</span></div>
+  </section>
+
+  <section class="split">
+    <div>
+      <h2>A skill is code with a friendly name.</h2>
+      <p>A <code>SKILL.md</code> can tell an agent to curl a script and run it. An MCP config can start a server that fetches its own code on every launch. Neither gets the review you give a dependency.</p>
+      <p>agent-permit is the first pass: it reads the files, matches one line at a time, and shows you the exact lines worth your attention. Not a sandbox, not a malware scanner — an index of where to look.</p>
+      <a class="more" href="https://github.com/MyckasP/agent-permit#what-it-checks">See all 17 rules →</a>
+    </div>
+    <div class="mini" aria-hidden="true">
+      <div class="mini-top"><b>F · 0/100</b><span>examples/risky-skill</span></div>
+      <div class="mini-hero">
+        <div class="mini-grade"><strong>F</strong><span><b>0</b>/100</span></div>
+        <div>
+          <h3>Do not install this blindly.</h3>
+          <p>Treat it as untrusted code.</p>
+        </div>
+      </div>
+      <div class="mini-find"><span class="c">critical</span><b>Touches credential stores</b><code>~/.ssh/id_rsa</code></div>
+      <div class="mini-find"><span>high</span><b>Runs an unpinned MCP server</b><code>npx -y totally-unreviewed-server@latest</code></div>
+      <div class="mini-foot">16 findings · 5 files · nothing executed</div>
+    </div>
+  </section>
+
+  <blockquote class="quote-note">
+    <b>Marketplaces show stars, not capabilities.</b> A skill with 2k stars can still read <code>~/.ssh</code> on install. One command is cheaper than finding out.
+  </blockquote>
+
+  <footer>
+    <span>MIT · Node 18+ · zero dependencies</span>
+    <span><a href="https://github.com/MyckasP/agent-permit">GitHub</a> · <a href="https://github.com/MyckasP/agent-permit/releases">Releases</a> · <a href="https://github.com/MyckasP/agent-permit/issues">Issues</a></span>
+  </footer>
+</div>
+<script>
+  const button = document.getElementById("copy");
+  button.addEventListener("click", async () => {
+    const text = document.getElementById("cmd").textContent.trim();
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = "copied";
+    } catch {
+      button.textContent = "select it";
+    }
+    setTimeout(() => { button.textContent = "copy"; }, 1600);
+  });
+</script>
+</body>
+</html>

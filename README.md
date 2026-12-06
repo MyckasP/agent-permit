@@ -10,6 +10,8 @@ A zero-dependency CLI that reads an AI agent skill, MCP server or tool and grade
 
 `npx github:MyckasP/agent-permit ./path/to/skill`
 
+[See a real risk card →](https://myckasp.github.io/agent-permit/receipt.html)
+
 </div>
 
 ---
@@ -58,6 +60,7 @@ Every finding points at a file and a line you can read yourself. No upload, no a
 - **Skills are code with a friendly name.** A `SKILL.md` can tell an agent to curl a script and run it. Nothing in the format stops it.
 - **Marketplaces show stars, not capabilities.** A skill with 2k stars can still read `~/.ssh` on install.
 - **Review does not scale, but a first pass does.** This is the first pass: 17 rules, a grade, and the exact lines worth your attention.
+- **The setup layer is unreviewed.** 8 of the 40 most-starred MCP servers pipe a remote script into a shell, and none of their one-line installs pins a version — [the full scan](docs/mcp-setup-scan.md).
 
 ## What it checks
 

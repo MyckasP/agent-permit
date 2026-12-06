@@ -2,6 +2,7 @@
   "name": "agent-permit",
   "version": "0.1.3",
   "description": "Audit what an AI agent skill, MCP server or tool can actually do before you run it.",
+  "homepage": "https://myckasp.github.io/agent-permit/",
   "type": "module",
   "bin": {
     "agent-permit": "bin/agent-permit.js"
@@ -9,6 +10,7 @@
   "files": [
     "bin",
     "src",
+    "examples",
     "README.md",
     "LICENSE"
   ],
