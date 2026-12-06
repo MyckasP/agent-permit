@@ -263,7 +263,7 @@ export function renderHtml(report) {
     </section>
     <footer>
       <span>Read the source. This is a static review, not a sandbox.</span>
-      <code>npx github:MyckasP/agent-permit ${esc(report.target)}</code>
+      <code>npx @myckasp/agent-permit ${esc(report.target)}</code>
     </footer>
   </main>
 </body>

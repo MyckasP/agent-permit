@@ -25,9 +25,9 @@ Options
   -v, --version        show the version
 
 Examples
-  npx github:MyckasP/agent-permit ./my-skill
-  npx github:MyckasP/agent-permit ./my-skill --html receipt.html
-  npx github:MyckasP/agent-permit ./my-skill --fail-on high
+  npx @myckasp/agent-permit ./my-skill
+  npx @myckasp/agent-permit ./my-skill --html receipt.html
+  npx @myckasp/agent-permit ./my-skill --fail-on high
 
 Every file is read, never executed. Use this as a first pass, not as a sandbox.
 `;

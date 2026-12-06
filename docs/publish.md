@@ -1,20 +1,27 @@
-# After `npm publish`
+# Publishing to npm
 
-The README keeps `npx github:MyckasP/agent-permit` because that command works before the package exists on npm. Once `npm publish` succeeds, these are the places to swap:
+The unscoped name `agent-permit` is rejected by the registry: it is too similar to the existing `agentpermit` package. The package publishes under the `@myckasp` scope instead, with public access preset:
 
-1. `README.md` — 3 occurrences of `npx github:MyckasP/agent-permit` → `npx agent-permit` (top command, Install, CI example).
-2. `README.md` — `npm install -g github:MyckasP/agent-permit` → `npm install -g agent-permit`.
-3. The GitHub release body for `v0.1.3` — the `npx github:` line.
-4. `docs/index.html` — the `.cmd` code block.
-5. The generated receipt footer — `src/html.js`, then run `npm run demo` to rewrite both `examples/risky-skill.html` and `docs/receipt.html`.
+```bash
+cd C:\Users\Micka\CascadeProjects\agent-permit
+npm login
+npm publish
+```
 
-Outside this repo, swap the same command in the profile README (`MyckasP/MyckasP`) and in the launch pack copy. The social card and post copy live in the launch kit; update them there.
+`package.json` sets `publishConfig.access` to `public`, so no `--access` flag is needed.
 
 Verify the published package before announcing it:
 
 ```bash
-npm view agent-permit version
-npx --yes agent-permit@0.1.3 ./examples/risky-skill --quiet
+npm view @myckasp/agent-permit version
+npx --yes @myckasp/agent-permit@0.1.3 ./examples/risky-skill --quiet
 ```
 
-The second command should print `F  0/100`. If it does not, the tarball is missing something the README promises.
+The second command should print `F  0/100`.
+
+## After the first publish
+
+The repository README, profile README, Pages site, CLI help and receipt footer already use `npx @myckasp/agent-permit`. Two things left:
+
+1. If the GitHub release body for `v0.1.3` still shows `npx github:MyckasP/agent-permit`, edit it in the release UI.
+2. Re-render `CascadeProjects/agent-permit-launch/social-card.html` at 1280×640 and re-upload `social-preview.png` in the repository's Settings → Social preview.

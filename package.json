@@ -1,5 +1,5 @@
 {
-  "name": "agent-permit",
+  "name": "@myckasp/agent-permit",
   "version": "0.1.3",
   "description": "Audit what an AI agent skill, MCP server or tool can actually do before you run it.",
   "homepage": "https://myckasp.github.io/agent-permit/",
@@ -35,5 +35,8 @@
     "type": "git",
     "url": "git+https://github.com/MyckasP/agent-permit.git"
   },
-  "author": "MyckasP"
+  "author": "MyckasP",
+  "publishConfig": {
+    "access": "public"
+  }
 }

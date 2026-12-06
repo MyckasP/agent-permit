@@ -8,7 +8,7 @@
 
 A zero-dependency CLI that reads an AI agent skill, MCP server or tool and grades what it can actually do — run shell commands, reach the network, read credentials, delete files, phone home — before any of it runs.
 
-`npx github:MyckasP/agent-permit ./path/to/skill`
+`npx @myckasp/agent-permit ./path/to/skill`
 
 [See a real risk card →](https://myckasp.github.io/agent-permit/receipt.html)
 
@@ -105,13 +105,13 @@ One dangerous capability should not hide behind a clean score, so the rules cap 
 No install:
 
 ```bash
-npx github:MyckasP/agent-permit ./my-skill
+npx @myckasp/agent-permit ./my-skill
 ```
 
 Global:
 
 ```bash
-npm install -g github:MyckasP/agent-permit
+npm install -g @myckasp/agent-permit
 agent-permit ./my-skill
 ```
 
@@ -159,7 +159,7 @@ Open `receipt.html` for the shareable card: big grade, capability chips, every f
   with:
     node-version: 22
 - name: Audit agent skills
-  run: npx github:MyckasP/agent-permit ./skills --fail-on high
+  run: npx @myckasp/agent-permit ./skills --fail-on high
 ```
 
 Exit code is 1 when a finding at or above the threshold exists, so a risky skill cannot merge silently.
