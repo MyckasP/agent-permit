@@ -29,7 +29,8 @@ The 1280×640 card built for `npx @myckasp/agent-permit` is live in the reposito
 ```bash
 url=$(curl -sL https://github.com/MyckasP/agent-permit \
   | grep -o 'og:image" content="[^"]*' | sed 's/^og:image" content="//')
+echo "$url"
 curl -sL "$url" | file -
 ```
 
-The first command prints a `repository-images.githubusercontent.com/…` URL and the second reports `PNG image data, 1280 x 640`. If either differs, or the picture is not the scoped `npx @myckasp/agent-permit` card, upload the card again. Slack, X and Discord keep their own cache of a pasted link, so a re-share can still show an older card even when the repository serves the new one.
+The first line prints a `repository-images.githubusercontent.com/…` URL and the last reports `PNG image data, 1280 x 640`. If either differs, or the picture is not the scoped `npx @myckasp/agent-permit` card, upload the card again. Slack, X and Discord keep their own cache of a pasted link, so a re-share can still show an older card even when the repository serves the new one.
