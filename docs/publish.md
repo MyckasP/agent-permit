@@ -21,7 +21,4 @@ The second command should print `F  0/100`.
 
 ## After the first publish
 
-The repository README, profile README, Pages site, CLI help and receipt footer already use `npx @myckasp/agent-permit`. Two things left:
-
-1. If the GitHub release body for `v0.1.3` still shows `npx github:MyckasP/agent-permit`, edit it in the release UI.
-2. Re-render `CascadeProjects/agent-permit-launch/social-card.html` at 1280×640 and re-upload `social-preview.png` in the repository's Settings → Social preview.
+The repository README, profile README, Pages site, CLI help and receipt footer already use `npx @myckasp/agent-permit`, and the GitHub release body was updated too. One thing left: upload `CascadeProjects/agent-permit-launch/social-preview.png` (already rebuilt at 1280×640) in the repository's Settings → Social preview.
